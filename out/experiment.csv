@@ -1,0 +1,21 @@
+image,group,기본,낮은 임계값,높은 임계값,약한 블러,강한 블러,닫기 없음,작은 닫기
+dizaj-0318.jpg,easy,1,1,1,1,1,0,1
+dizaj-0698.jpg,easy,1,1,1,1,1,1,1
+dizaj-0445.jpg,easy,1,1,1,1,0,1,1
+dizaj-0539.jpg,easy,1,1,0,1,0,1,1
+dizaj-1095.jpg,easy,0,0,0,0,0,0,0
+docscanner-D02-S4.jpg,shadow,1,0,1,0,1,0,1
+docscanner-D07-S4.jpg,shadow,0,0,0,0,0,0,0
+docscanner-D10-S4.jpg,shadow,1,0,1,0,1,0,1
+docscanner-D17-S4.jpg,shadow,0,1,0,1,0,0,0
+docscanner-D18-S4.jpg,shadow,0,0,0,0,0,0,0
+dizaj-0028.jpg,tilt,0,0,0,0,0,0,0
+dizaj-0029.jpg,tilt,0,0,1,1,0,0,0
+dizaj-0120.jpg,tilt,0,1,0,0,0,0,0
+dizaj-1091.jpg,tilt,0,0,0,0,0,0,0
+dizaj-0025.jpg,tilt,0,0,0,0,0,0,0
+dizaj-0023.jpg,clutter,1,0,1,1,1,1,1
+dizaj-0599.jpg,clutter,0,0,0,0,0,0,0
+dizaj-0632.jpg,clutter,0,0,0,0,0,0,0
+dizaj-0775.jpg,clutter,0,0,0,0,0,0,1
+dizaj-0843.jpg,clutter,0,0,0,0,0,0,0

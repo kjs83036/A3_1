@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    working_dir: /work
+    volumes:
+      - .:/work
+    network_mode: none

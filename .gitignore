@@ -1,0 +1,45 @@
+# OS·편집기·Python 부산물
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# 명령을 다시 실행하면 생기는 결과(보고서가 인용하는 out/ 바로 아래 파일은 공개)
+out/app/
+out/app-*/
+out/review/
+out/close-*/
+
+# 개발용 Dizaj 70장은 `python -m scanner.dev_photos`로 받는다. 평가용 15장만 저장소에 포함
+data/photos/dizaj-*.jpg
+data/labels/dizaj-*.csv
+!data/photos/dizaj-0023.jpg
+!data/photos/dizaj-0025.jpg
+!data/photos/dizaj-0028.jpg
+!data/photos/dizaj-0029.jpg
+!data/photos/dizaj-0120.jpg
+!data/photos/dizaj-0318.jpg
+!data/photos/dizaj-0445.jpg
+!data/photos/dizaj-0539.jpg
+!data/photos/dizaj-0599.jpg
+!data/photos/dizaj-0632.jpg
+!data/photos/dizaj-0698.jpg
+!data/photos/dizaj-0775.jpg
+!data/photos/dizaj-0843.jpg
+!data/photos/dizaj-1091.jpg
+!data/photos/dizaj-1095.jpg
+!data/labels/dizaj-0023.csv
+!data/labels/dizaj-0025.csv
+!data/labels/dizaj-0028.csv
+!data/labels/dizaj-0029.csv
+!data/labels/dizaj-0120.csv
+!data/labels/dizaj-0318.csv
+!data/labels/dizaj-0445.csv
+!data/labels/dizaj-0539.csv
+!data/labels/dizaj-0599.csv
+!data/labels/dizaj-0632.csv
+!data/labels/dizaj-0698.csv
+!data/labels/dizaj-0775.csv
+!data/labels/dizaj-0843.csv
+!data/labels/dizaj-1091.csv
+!data/labels/dizaj-1095.csv
