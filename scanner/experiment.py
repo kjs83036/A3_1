@@ -1,8 +1,9 @@
-"""설정을 하나씩 바꿔 20장을 다시 평가하고 기본 설정과 비교한다."""
+"""설정을 하나씩 바꿔 같은 사진을 다시 처리하고 기본 설정과 비교한다."""
+import argparse
 import csv
 from pathlib import Path
 
-from scanner.cases import GROUPS
+from scanner.cases import GROUPS, add_photo_argument, photo_inputs
 from scanner.evaluate import evaluate, tally
 from scanner.scan import DEFAULT
 
@@ -18,32 +19,47 @@ SETTINGS = {
 
 
 
-def compare(base_rows, new_rows):
-    """(기본에서 실패했다가 새 설정에서 성공한 이름들, 그 반대인 이름들)."""
+def compare(base_rows, new_rows, metric="ok"):
+    """새 설정에서 선택한 지표의 결과가 좋아진 사진과 나빠진 사진을 반환한다."""
     gained, lost = [], []
     for base, new in zip(base_rows, new_rows):
-        if new["ok"] and not base["ok"]:
+        before, after = base[metric], new[metric]
+        if before is None or after is None:
+            continue
+        if after and not before:
             gained.append(base["image"])
-        elif base["ok"] and not new["ok"]:
+        elif before and not after:
             lost.append(base["image"])
     return gained, lost
 
 
 
 if __name__ == "__main__":
-    results = {label: evaluate(settings, review=None) for label, settings in SETTINGS.items()}
+    parser = argparse.ArgumentParser(description="설정별 문서 검출 결과를 비교한다.")
+    add_photo_argument(parser)
+    args = parser.parse_args()
+    photos, cases, out = photo_inputs(args.photos_v2)
+    results = {
+        label: evaluate(settings, review=None, cases=cases, photos=photos, with_labels=not args.photos_v2)
+        for label, settings in SETTINGS.items()
+    }
     base = results["기본"]
+    metric = "found" if args.photos_v2 else "ok"
+    outcome = "성공" if metric == "ok" else "검출"
     for label, rows in results.items():
-        counts = tally(rows)
-        groups = " ".join(group + " " + str(counts[group][0]) for group in GROUPS)
-        gained, lost = compare(base, rows)
-        print(label, SETTINGS[label], "전체", counts["all"][0], "/ 20 |", groups)
-        print("    새로 성공:", [name[:-4] for name in gained], "새로 실패:", [name[:-4] for name in lost])
-    table = [["image", "group"] + list(SETTINGS)]
+        counts = tally(rows, metric)
+        groups = " ".join(group + " " + str(counts[group][0]) for group in GROUPS if group in counts)
+        gained, lost = compare(base, rows, metric)
+        print(label, SETTINGS[label], "전체", outcome, counts["all"][0], "/", counts["all"][1], "|", groups)
+        print("    새로 " + outcome, [Path(name).stem for name in gained], "누락", [Path(name).stem for name in lost])
+    columns = list(SETTINGS) if metric == "ok" else [f"{label} 검출" for label in SETTINGS]
+    table = [["image", "group"] + columns]
     for index, row in enumerate(base):
-        table.append([row["image"], row["group"]] + [int(results[label][index]["ok"]) for label in SETTINGS])
-    Path("out").mkdir(exist_ok=True)
-    with open("out/experiment.csv", "w", newline="") as file:
+        if row[metric] is not None:
+            values = [int(rows[index][metric]) for rows in results.values()]
+            table.append([row["image"], row["group"]] + values)
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "experiment.csv").open("w", newline="", encoding="utf-8") as file:
         csv.writer(file).writerows(table)
-    never = [row[0][:-4] for row in table[1:] if sum(row[2:]) == 0]
-    print("어떤 설정에서도 실패:", len(never), "장", never)
+    never = [Path(row[0]).stem for row in table[1:] if sum(row[2:]) == 0]
+    print("모든 설정에서", "실패" if metric == "ok" else "미검출", len(never), "장", never)

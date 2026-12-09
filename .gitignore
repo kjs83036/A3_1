@@ -9,6 +9,10 @@ out/app/
 out/app-*/
 out/review/
 out/close-*/
+out/photos_v2/
+
+# 추가 테스트 사진은 README의 링크에서 다운로드
+data/photos_v2/
 
 # 개발용 Dizaj 70장은 `python -m scanner.dev_photos`로 받는다. 평가용 15장만 저장소에 포함
 data/photos/dizaj-*.jpg

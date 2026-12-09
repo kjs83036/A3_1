@@ -29,6 +29,8 @@ Docker를 쓰려면 `docker compose build`를 실행하고, 아래의 터미널 
 
 `data/photos/`와 `data/labels/`에 평가용 사진 20장, 보조 사진 1장과 정답 좌표 파일 16개가 있다. 아래 명령은 이 37개 파일의 SHA-256을 확인한다. 자신의 사진을 스캔할 때는 사진 경로만 있으면 된다. 개발용 Dizaj 사진 70장은 닫기 크기 비교에만 쓰며 저장소에는 넣지 않았다.
 
+추가 테스트 사진 20장을 다운로드한 뒤 압축을 풀고 이미지 파일을 `data/photos_v2/`에 넣는다. [추가 테스트 사진 다운로드](https://download.codyssey.kr/cv19_test_images.zip)
+
 ```bash
 python -m scanner.sources
 ```
@@ -82,6 +84,15 @@ python -m scanner.app data/photos/docscanner-D10-S4.jpg
 보조 사진은 `python -m scanner.evaluate --only docscanner-D02-S2.jpg`로 확인한다. `--only`도 `out/results.csv`를 덮어쓰므로 20장 결과가 필요하면 전체 평가 명령을 다시 실행한다.
 
 평가 명령은 사진별 `성공`/`실패`와 IoU·오차를 출력한 뒤 촬영 조건별 성공 수를 요약한다. 기본 설정의 기준 결과는 전체 7/20(35%)이며, 조건별 수치와 실패 원인은 [분석 보고서](docs/report.md#2-기본-설정-평가)에 있다. 테스트는 자동 탐색 35개와 조건표 2개가 모두 `OK`이면 정상이다.
+
+추가 사진은 `--photos-v2`로 선택한다. 정답 좌표가 없어 문서 후보의 검출 여부를 기록하며, 실행 결과는 `out/photos_v2/`에 저장한다. `evaluate`의 `--only`에 따옴표로 감싼 파일명을 넘기면 추가 사진 한 장을 선택할 수 있다. 한 장 스캔과 창 앱은 두 폴더의 이미지 경로를 모두 받는다.
+
+```bash
+python -m scanner.evaluate --photos-v2
+python -m scanner.experiment --photos-v2
+python -m scanner.survey --photos-v2
+python -m scanner.sheet --photos-v2
+```
 
 ## 폴더 구성
 

@@ -1,5 +1,11 @@
 """사진별 촬영 조건 기록(과제 4-1). 한 줄이 사진 한 장이다."""
 
+from pathlib import Path
+from unicodedata import normalize
+
+PHOTO_DIR = Path(__file__).resolve().parents[1] / "data" / "photos"
+PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+PHOTO_V2_DIR = PHOTO_DIR.with_name("photos_v2")
 GROUPS = ("easy", "shadow", "tilt", "clutter")
 
 # (파일 이름, 조건 묶음, 조명, 각도, 배경, 문서 종류, 부가 태그)
@@ -30,3 +36,29 @@ CASES = [
 EXTRA_CASES = [
     ("docscanner-D02-S2.jpg", "tilt", "균일", "추정 47.5도", "단순(나무 무늬)", "손글씨", "보조 사례"),
 ]
+
+
+def list_cases(folder=PHOTO_V2_DIR):
+    """지원하는 이미지 파일을 이름순으로 읽어 기존 조건표 형식으로 반환한다."""
+    photos = sorted(Path(folder).iterdir(), key=lambda path: normalize("NFC", path.name))
+    return [
+        (path.name, "test", "", "", "", "", "")
+        for path in photos
+        if path.is_file() and path.suffix.lower() in PHOTO_EXTENSIONS
+    ]
+
+
+
+def add_photo_argument(parser):
+    """공통 사진 세트 선택 옵션을 등록한다."""
+    parser.add_argument("--photos-v2", action="store_true", help="data/photos_v2의 추가 사진을 처리")
+
+
+def photo_inputs(photos_v2, include_extra=False):
+    """선택한 사진 폴더, 케이스 목록과 결과 폴더를 반환한다."""
+    if photos_v2:
+        cases = list_cases() if PHOTO_V2_DIR.is_dir() else []
+        if not cases:
+            raise SystemExit("data/photos_v2에 사진이 없습니다. README.md의 추가 테스트 사진 링크를 확인하세요.")
+        return PHOTO_V2_DIR, cases, Path("out/photos_v2")
+    return PHOTO_DIR, CASES + EXTRA_CASES if include_extra else CASES, Path("out")

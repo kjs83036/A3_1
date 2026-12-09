@@ -1,10 +1,11 @@
-"""조건표의 사진 20장을 한 장의 모아보기 이미지로 만든다."""
+"""선택한 사진의 모아보기 이미지를 만든다."""
+import argparse
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from scanner.cases import CASES
+from scanner.cases import add_photo_argument, photo_inputs
 from scanner.images import load_image, resize_long
 
 
@@ -18,8 +19,18 @@ def tile(image, label, cell=240):
 
 
 if __name__ == "__main__":
-    tiles = [tile(load_image(Path("data/photos") / row[0]), row[1] + " " + row[0][:-4]) for row in CASES]
+    parser = argparse.ArgumentParser(description="사진 모아보기 이미지를 저장한다.")
+    add_photo_argument(parser)
+    args = parser.parse_args()
+    photos, cases, out = photo_inputs(args.photos_v2)
+    tiles = []
+    for index, (name, group, *_) in enumerate(cases, 1):
+        label = f"{group} {index}" if args.photos_v2 else f"{group} {Path(name).stem}"
+        tiles.append(tile(load_image(photos / name), label))
+    tiles.extend(np.full_like(tiles[0], 255) for _ in range(-len(tiles) % 5))
     rows = [np.hstack(tiles[i:i + 5]) for i in range(0, len(tiles), 5)]
-    Path("out").mkdir(exist_ok=True)
-    cv2.imwrite("out/sheet.jpg", np.vstack(rows))
-    print("저장: out/sheet.jpg", np.vstack(rows).shape)
+    sheet = np.vstack(rows)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "sheet.jpg"
+    cv2.imwrite(str(path), sheet)
+    print("저장", path, sheet.shape)
